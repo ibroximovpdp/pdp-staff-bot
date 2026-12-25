@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDP Staff</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6f43'/%3E%3Ctext x='32' y='43' font-size='30' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f4f6f5; --card: #fff; --ink: #14201a; --muted: #67756d; --line: #e3e8e5;
+    --brand: #1f6f43; --brand-2: #2e9b5e; --brand-soft: #e7f3ec;
+    --ok: #1f8a4c; --ok-soft: #e3f4ea; --warn: #b86e00; --warn-soft: #fff1dc;
+    --bad: #c4302b; --bad-soft: #fde8e7; --info: #2f5fb3; --info-soft: #e6eefb; --gray-soft: #eef1ef;
+    --r: 14px; --shadow: 0 1px 2px rgba(16,32,24,.06), 0 4px 16px rgba(16,32,24,.05);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+  button, input, select { font: inherit; color: inherit; }
+  a { color: var(--brand); }
+  .hidden { display: none !important; }
+
+  /* top bar */
+  header { position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 18px; padding: 0 20px; height: 60px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; white-space: nowrap; }
+  .logo i { width: 32px; height: 32px; border-radius: 9px; background: var(--brand); color: #fff; display: grid; place-items: center; font-style: normal; }
+  nav { display: flex; gap: 4px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+  nav button { border: 0; background: none; padding: 8px 14px; border-radius: 10px; cursor: pointer; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  nav button:hover { background: var(--gray-soft); color: var(--ink); }
+  nav button.on { background: var(--brand-soft); color: var(--brand); }
+  .badge { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--bad); color: #fff; font-size: 12px; line-height: 20px; text-align: center; margin-left: 4px; }
+  .who { color: var(--muted); font-size: 14px; white-space: nowrap; }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 22px 20px 60px; }
+  h1 { font-size: 22px; margin: 0; }
+  .head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .head .sp { flex: 1; }
+  .sub { color: var(--muted); font-size: 14px; }
+
+  .btn { border: 1px solid var(--line); background: var(--card); padding: 9px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); }
+  .btn:hover { border-color: #cfd8d3; background: #fafcfb; }
+  .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .btn.primary:hover { background: #185a36; }
+  .btn.danger { color: var(--bad); }
+  .btn.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .btn.sm { padding: 6px 10px; font-size: 13px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+  .pad { padding: 18px; }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .stat { padding: 16px 18px; cursor: pointer; transition: transform .08s; }
+  .stat:hover { transform: translateY(-1px); }
+  .stat.sel { outline: 2px solid var(--brand); }
+  .stat b { display: block; font-size: 28px; line-height: 1.1; margin-top: 4px; }
+  .stat span { color: var(--muted); font-size: 13px; font-weight: 600; }
+  .stat.ok b { color: var(--ok); } .stat.warn b { color: var(--warn); } .stat.bad b { color: var(--bad); } .stat.info b { color: var(--info); }
+
+  /* tables */
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; padding: 12px 14px; border-bottom: 1px solid var(--line); background: #fafbfa; white-space: nowrap; }
+  .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl td.nw { white-space: nowrap; }
+  .tbl tr.click { cursor: pointer; }
+  .tbl tr.click:hover td { background: #f8faf9; }
+  .tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .name { font-weight: 600; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .scroll { overflow-x: auto; border-radius: var(--r); }
+  .empty { padding: 40px; text-align: center; color: var(--muted); }
+
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .chip.ok { background: var(--ok-soft); color: var(--ok); } .chip.warn { background: var(--warn-soft); color: var(--warn); }
+  .chip.bad { background: var(--bad-soft); color: var(--bad); } .chip.info { background: var(--info-soft); color: var(--info); }
+  .chip.gray { background: var(--gray-soft); color: var(--muted); }
+
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .filters button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--muted); }
+  .filters button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  input.search, .field input, .field select { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 9px 12px; width: 100%; outline: none; }
+  input.search:focus, .field input:focus, .field select:focus { border-color: var(--brand-2); box-shadow: 0 0 0 3px var(--brand-soft); }
+  input.search { max-width: 320px; }
+
+  .datenav { display: flex; align-items: center; gap: 6px; }
+  .datenav input { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--card); }
+
+  /* requests */
+  .reqs { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .req h3 { margin: 0 0 2px; font-size: 16px; }
+  .req .kind { font-weight: 700; margin: 10px 0 4px; }
+  .req .reason { background: var(--gray-soft); border-radius: 10px; padding: 10px 12px; margin: 8px 0 14px; white-space: pre-wrap; }
+  .req .acts { display: flex; gap: 8px; }
+
+  /* settings */
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+  .card h2 { font-size: 16px; margin: 0 0 12px; }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .list li:last-child { border-bottom: 0; }
+  .list li .grow { flex: 1; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 120px; margin-bottom: 12px; }
+  .field label { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .hint { font-size: 12px; color: var(--muted); }
+
+  /* modal */
+  .shade { position: fixed; inset: 0; background: rgba(15,25,20,.45); display: grid; place-items: center; z-index: 50; padding: 16px; }
+  .modal { width: 100%; max-width: 520px; max-height: 92vh; overflow: auto; }
+  .modal .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .modal .x { border: 0; background: none; font-size: 22px; cursor: pointer; color: var(--muted); }
+  .modal .foot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .modal .foot .sp { flex: 1; }
+  .err { background: var(--bad-soft); color: var(--bad); border-radius: 10px; padding: 9px 12px; margin-bottom: 12px; font-weight: 600; }
+
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 12px; z-index: 60; box-shadow: var(--shadow); font-weight: 600; }
+  .toast.bad { background: var(--bad); }
+
+  /* login */
+  .login { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: radial-gradient(1200px 600px at 50% -10%, #dff0e6, var(--bg)); }
+  .login .card { max-width: 420px; width: 100%; padding: 34px 30px; text-align: center; }
+  .login .mark { width: 64px; height: 64px; border-radius: 18px; background: var(--brand); color: #fff; font-size: 30px; font-weight: 800; display: grid; place-items: center; margin: 0 auto 16px; }
+  .login h1 { font-size: 24px; margin-bottom: 6px; }
+  .login p { color: var(--muted); margin: 0 0 22px; }
+  .tgbtn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px; border-radius: 12px; background: #2aabee; color: #fff; font-weight: 700; font-size: 16px; text-decoration: none; }
+  .tgbtn:hover { background: #229ed9; }
+  .wait { margin-top: 18px; color: var(--muted); font-size: 14px; }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid #b9c6bf; border-top-color: var(--brand); border-radius: 50%; animation: s 0.8s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+
+  @media (max-width: 720px) {
+    .bar { height: auto; flex-wrap: wrap; padding: 10px 14px; gap: 8px; }
+    nav { order: 3; flex-basis: 100%; }
+    .who { display: none; }
+    main { padding: 16px 12px 50px; }
+    .hide-m { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ YOPIQ ============ -->
+<section id="login" class="login hidden">
+  <div class="card">
+    <div class="mark">🔒</div>
+    <h1>Yopiq sahifa</h1>
+    <p id="loginmsg">Bu sahifa ochiq emas.</p>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+  <header>
+    <div class="bar">
+      <div class="logo"><i>P</i>PDP Staff</div>
+      <nav id="nav">
+        <button data-tab="today" class="on">📊 Bugun</button>
+        <button data-tab="emps">👥 Xodimlar</button>
+        <button data-tab="reqs">📝 So'rovlar <span id="reqbadge" class="badge hidden"></span></button>
+        <button data-tab="report">📥 Hisobot</button>
+        <button data-tab="settings">⚙️ Sozlamalar</button>
+      </nav>
+      <div class="who" id="who"></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Bugun -->
+    <section id="tab-today">
+      <div class="head">
+        <div><h1 id="daytitle">Bugun</h1><div class="sub" id="daysub"></div></div>
+        <div class="sp"></div>
+        <div class="datenav">
+          <button class="btn sm" id="dprev" title="Oldingi kun">‹</button>
+          <input type="date" id="dpick">
+          <button class="btn sm" id="dnext" title="Keyingi kun">›</button>
+          <button class="btn sm" id="dtoday">Bugun</button>
+        </div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="card scroll"><table class="tbl" id="daytbl"></table></div>
+      <div class="card pad hidden" id="attempts" style="margin-top:16px"></div>
+    </section>
+
+    <!-- Xodimlar -->
+    <section id="tab-emps" class="hidden">
+      <div class="head">
+        <div><h1>Xodimlar</h1><div class="sub" id="empsub"></div></div>
+        <div class="sp"></div>
+        <input class="search" id="empq" placeholder="🔍 Ism yoki telefon bo'yicha qidirish">
+        <button class="btn primary" id="addemp">＋ Xodim qo'shish</button>
+      </div>
+      <div class="filters" id="empfilters">
+        <button data-f="all" class="on">Hammasi</button>
+        <button data-f="nophone">📵 Raqamsiz</button>
+        <button data-f="notg">⚪ Botga ulanmagan</button>
+        <button data-f="nosch">🗓 Jadvalsiz</button>
+      </div>
+      <div class="card scroll"><table class="tbl" id="emptbl"></table></div>
+    </section>
+
+    <!-- So'rovlar -->
+    <section id="tab-reqs" class="hidden">
+      <div class="head">
+        <div><h1>So'rovlar</h1><div class="sub">Xodimlarning rahbarga so'rovlari. Qaror xodimga Telegram orqali boradi.</div></div>
+        <div class="sp"></div>
+        <div class="filters" style="margin:0" id="reqfilters">
+          <button data-f="pending" class="on">Kutilayotgan</button>
+          <button data-f="all">Hammasi</button>
+        </div>
+      </div>
+      <div id="reqlist"></div>
+    </section>
+
+    <!-- Hisobot -->
+    <section id="tab-report" class="hidden">
+      <div class="head">
+        <div><h1>Oylik hisobot</h1><div class="sub">Har bir xodim bo'yicha jami ko'rsatkichlar</div></div>
+        <div class="sp"></div>
+        <select id="ym" class="btn"></select>
+        <a class="btn primary" id="xls" href="#">⬇️ Excel yuklab olish</a>
+      </div>
+      <div class="card scroll"><table class="tbl" id="sumtbl"></table></div>
+    </section>
+
+    <!-- Sozlamalar -->
+    <section id="tab-settings" class="hidden">
+      <div class="head"><div><h1>Sozlamalar</h1></div><div class="sp"></div><button class="btn danger" id="logout">Chiqish</button></div>
+      <div class="grid2">
+        <div class="card pad">
+          <h2>🗓 Ish jadvallari</h2>
+          <ul class="list" id="schlist"></ul>
+          <div class="row" style="margin-top:12px">
+            <div class="field"><label>Boshlanishi</label><input id="sstart" type="time" value="08:00"></div>
+            <div class="field"><label>Tugashi</label><input id="send" type="time" value="17:00"></div>
+            <div class="field"><label>Kunlar</label>
+              <select id="sdays"><option value="Du-Ju">Du–Ju</option><option value="Du-Sh">Du–Sha</option><option value="Har kuni">Har kuni</option></select>
+            </div>
+          </div>
+          <button class="btn primary" id="addsch">＋ Jadval qo'shish</button>
+          <div class="hint" style="margin-top:8px">Tugashi boshlanishidan oldin bo'lsa — tungi smena (ertasi kuni tugaydi).</div>
+        </div>
+        <div class="card pad">
+          <h2>📍 PDP hududi</h2>
+          <div class="row">
+            <div class="field"><label>Kenglik (lat)</label><input id="zlat"></div>
+            <div class="field"><label>Uzunlik (lon)</label><input id="zlon"></div>
+            <div class="field" style="max-width:120px"><label>Radius, m</label><input id="zrad" type="number" min="30" max="2000"></div>
+          </div>
+          <div class="row"><button class="btn primary" id="savezone">Saqlash</button><a class="btn" id="zmap" target="_blank" rel="noopener">🗺 Xaritada ko'rish</a></div>
+        </div>
+        <div class="card pad">
+          <h2>👮 Adminlar</h2>
+          <ul class="list" id="admlist"></ul>
+          <div class="row" style="margin-top:12px">
+            <div class="field"><label>Yangi admin Telegram ID</label><input id="admid" inputmode="numeric" placeholder="masalan 100000001"></div>
+          </div>
+          <button class="btn primary" id="addadm">＋ Admin qo'shish</button>
+          <div class="hint" style="margin-top:8px">ID ni @userinfobot orqali bilish mumkin. Yangi admin botga /start bosadi.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modal" class="shade hidden"><div class="card pad modal" id="modalbox"></div></div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MONTHS = ['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentabr','Oktabr','Noyabr','Dekabr'];
+const WEEK = ['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'];
+let ME = null, META = null, EMPS = [], DAY = null, dayDate = null, dayFilter = 'all', empFilter = 'all', reqFilter = 'pending';
+
+function toast(msg, bad) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (bad ? ' bad' : '');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hidden'), 2600);
+}
+let BEARER = sessionStorage.getItem('pdp_t') || '';
+async function api(method, path, body) {
+  const headers = body ? { 'content-type': 'application/json' } : {};
+  if (BEARER) headers.authorization = 'Bearer ' + BEARER;
+  const r = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' });
+  if (r.status === 401) { showLogin(); throw new Error('auth'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { toast(j.error || 'Xatolik', true); throw new Error(j.error || 'error'); }
+  return j;
+}
+const fmtDate = (d) => { const [y, m, dd] = d.split('-'); const w = WEEK[new Date(d + 'T12:00:00Z').getUTCDay()]; return `${+dd} ${MONTHS[+m - 1]} ${y}, ${w}`; };
+const addDays = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const dur = (m) => m == null ? '' : (Math.floor(m / 60) ? `${Math.floor(m / 60)} s ` : '') + `${m % 60} daq`;
+
+// ---------------- kirish
+// Saytda kirish tugmasi yo'q: admin botdagi «🖥 Web panel» dan bir martalik havola (?k=...) oladi yoki panelni Telegram ichida ochadi.
+function showLogin(msg) {
+  $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
+  if (msg) $('#loginmsg').textContent = msg;
+}
+async function keyLogin(k) {
+  history.replaceState(null, '', location.pathname);
+  const r = await fetch('/api/login/poll', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nonce: k }) }).then((x) => x.json()).catch(() => ({}));
+  if (r.status !== 'ok') showLogin('Havola eskirgan yoki ishlatilgan.');
+  return r.status === 'ok';
+}
+
+// ---------------- navigation
+$$('#nav button').forEach((b) => b.onclick = () => openTab(b.dataset.tab));
+window.addEventListener('hashchange', () => { const t = location.hash.slice(1); if (ME && ['today', 'emps', 'reqs', 'report', 'settings'].includes(t) && $('#tab-' + t).classList.contains('hidden')) openTab(t); });
+function openTab(tab) {
+  $$('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  $$('main > section').forEach((s) => s.classList.toggle('hidden', s.id !== 'tab-' + tab));
+  history.replaceState(null, '', '#' + tab);
+  ({ today: loadDay, emps: loadEmps, reqs: loadReqs, report: loadReport, settings: loadSettings })[tab]();
+}
+
+// ---------------- Bugun
+const STATUS = {
+  ok: ['ok', '🟢 O\'z vaqtida'], late: ['warn', '🟠 Kechikdi'], absent: ['bad', '❌ Kelmadi'],
+  excused: ['info', '📝 Uzrli'], waiting: ['gray', '⏳ Kutilmoqda'], extra: ['info', '🔹 Jadvaldan tashqari'],
+};
+async function loadDay() {
+  dayDate = dayDate || ME.today;
+  $('#dpick').value = dayDate;
+  DAY = await api('GET', '/api/day?date=' + dayDate);
+  $('#daytitle').textContent = DAY.date === DAY.today ? 'Bugun' : 'Davomat';
+  $('#daysub').textContent = fmtDate(DAY.date);
+  const s = DAY.stats;
+  const cards = [
+    ['all', 'Ishlashi kerak', s.planned, ''], ['came', 'Keldi', s.came, 'ok'], ['late', 'Kechikdi', s.late, 'warn'],
+    ['absent', 'Kelmadi', s.absent, 'bad'], ['excused', 'Uzrli', s.excused, 'info'],
+  ];
+  $('#stats').innerHTML = cards.map(([k, t, n, c]) => `<div class="card stat ${c} ${dayFilter === k ? 'sel' : ''}" data-k="${k}"><span>${t}</span><b>${n}</b></div>`).join('')
+    + `<div class="card stat ${s.pending ? 'bad' : ''}" data-k="reqs"><span>Kutilayotgan so'rovlar</span><b>${s.pending}</b></div>`;
+  $$('#stats .stat').forEach((el) => el.onclick = () => { if (el.dataset.k === 'reqs') return openTab('reqs'); dayFilter = el.dataset.k; renderDay(); loadDayStatsSel(); });
+  setBadge(s.pending);
+  renderDay();
+  const a = DAY.attempts;
+  $('#attempts').classList.toggle('hidden', !a.length);
+  $('#attempts').innerHTML = `<h2 style="font-size:16px;margin:0 0 8px">⚠️ Rad etilgan lokatsiya urinishlari</h2>` +
+    a.map((x) => `<div style="padding:4px 0"><b>${esc(x.name)}</b> — ${x.n} marta <span class="muted">(${esc(x.kinds)})</span></div>`).join('');
+}
+function loadDayStatsSel() { $$('#stats .stat').forEach((el) => el.classList.toggle('sel', el.dataset.k === dayFilter)); }
+function renderDay() {
+  const pick = { all: () => true, came: (r) => ['ok', 'late', 'extra'].includes(r.status), late: (r) => r.status === 'late', absent: (r) => r.status === 'absent', excused: (r) => r.status === 'excused' }[dayFilter];
+  const rows = DAY.rows.filter(pick);
+  if (!rows.length) { $('#daytbl').innerHTML = `<tr><td class="empty">Bu ro'yxat bo'sh</td></tr>`; return; }
+  $('#daytbl').innerHTML = `<thead><tr><th>Xodim</th><th>Jadval</th><th>Keldi</th><th>Ketdi</th><th>Holat</th><th class="hide-m">Telefon</th></tr></thead><tbody>` +
+    rows.map((r) => {
+      const [c, label] = STATUS[r.status];
+      let extra = '';
+      if (r.status === 'late') extra = ` · ${r.late} daq`;
+      const out = r.out ? esc(r.out) + (r.early > 10 ? ` <span class="chip warn">erta ${dur(r.early)}</span>` : '') : r.missed ? '<span class="chip gray">belgilanmagan</span>' : r.in ? '<span class="muted">ishda</span>' : '—';
+      return `<tr><td><div class="name">${esc(r.name)}</div><div class="muted">${esc([r.position, r.dept].filter(Boolean).join(' · '))}${r.telegram ? '' : ' · <span style="color:var(--bad)">botga ulanmagan</span>'}</div>${r.reason ? `<div class="muted">${esc(r.reason)}</div>` : ''}</td>
+        <td class="nw">${esc(r.schedule)}</td><td class="nw"><b>${r.in ? esc(r.in) : '—'}</b></td><td class="nw">${out}</td>
+        <td class="nw"><span class="chip ${c}">${label}${extra}</span></td><td class="hide-m nw">${esc(r.phone)}</td></tr>`;
+    }).join('') + '</tbody>';
+}
+$('#dprev').onclick = () => { dayDate = addDays(dayDate, -1); loadDay(); };
+$('#dnext').onclick = () => { dayDate = addDays(dayDate, 1); loadDay(); };
+$('#dtoday').onclick = () => { dayDate = ME.today; loadDay(); };
+$('#dpick').onchange = (e) => { if (e.target.value) { dayDate = e.target.value; loadDay(); } };
+setInterval(() => { if (!$('#tab-today').classList.contains('hidden') && DAY && DAY.date === DAY.today && !document.hidden) loadDay(); }, 60_000);
+
+function setBadge(n) { const b = $('#reqbadge'); b.textContent = n; b.classList.toggle('hidden', !n); }
+
+// ---------------- Xodimlar
+async function loadEmps() {
+  [EMPS, META] = await Promise.all([api('GET', '/api/employees'), api('GET', '/api/meta')]);
+  renderEmps();
+}
+function renderEmps() {
+  const q = $('#empq').value.trim().toLowerCase();
+  const f = { all: () => true, nophone: (e) => !e.phone, notg: (e) => !e.telegram, nosch: (e) => !e.schedule_id }[empFilter];
+  const rows = EMPS.filter(f).filter((e) => !q || e.full_name.toLowerCase().includes(q) || (e.phone || '').includes(q.replace(/\D/g, '') || '§'));
+  const n = (fn) => EMPS.filter(fn).length;
+  $('#empsub').textContent = `Jami ${EMPS.length} · botda ${n((e) => e.telegram)} · raqamsiz ${n((e) => !e.phone)} · jadvalsiz ${n((e) => !e.schedule_id)}`;
+  if (!rows.length) { $('#emptbl').innerHTML = `<tr><td class="empty">Hech kim topilmadi</td></tr>`; return; }
+  $('#emptbl').innerHTML = `<thead><tr><th>Xodim</th><th>Telefon</th><th class="hide-m">Lavozim · bo'lim</th><th>Jadval</th><th>Bot</th></tr></thead><tbody>` +
+    rows.map((e) => `<tr class="click" data-id="${e.id}"><td><div class="name">${esc(e.full_name)}</div><div class="muted">${esc(e.code || '')}</div></td>
+      <td class="nw">${e.phone ? esc(e.phone_fmt) : '<span class="chip bad">📵 kiritilmagan</span>'}</td>
+      <td class="hide-m">${esc([e.position, e.dept].filter(Boolean).join(' · ') || '—')}</td>
+      <td class="nw">${e.schedule ? esc(e.schedule) : '<span class="chip warn">belgilanmagan</span>'}</td>
+      <td class="nw">${e.telegram ? '<span class="chip ok">✅ ulangan</span>' : e.phone ? '<span class="chip gray">kirmagan</span>' : '<span class="chip gray">—</span>'}</td></tr>`).join('') + '</tbody>';
+  $$('#emptbl tr.click').forEach((tr) => tr.onclick = () => empModal(EMPS.find((e) => e.id === +tr.dataset.id)));
+}
+$('#empq').oninput = renderEmps;
+$$('#empfilters button').forEach((b) => b.onclick = () => { empFilter = b.dataset.f; $$('#empfilters button').forEach((x) => x.classList.toggle('on', x === b)); renderEmps(); });
+$('#addemp').onclick = () => empModal(null);
+
+function modal(html) { $('#modalbox').innerHTML = html; $('#modal').classList.remove('hidden'); $('#modalbox .x').onclick = closeModal; }
+function closeModal() { $('#modal').classList.add('hidden'); }
+$('#modal').onclick = (e) => { if (e.target.id === 'modal') closeModal(); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+function empModal(e) {
+  const opt = (list, sel, label) => `<option value="">— ${label}</option>` + list.map((x) => `<option value="${x.id}" ${x.id === sel ? 'selected' : ''}>${esc(x.name || x.label)}</option>`).join('');
+  modal(`<div class="top"><h2 style="margin:0">${e ? 'Xodimni tahrirlash' : 'Yangi xodim'}</h2><button class="x">×</button></div>
+    <div id="merr" class="err hidden"></div>
+    <div class="field"><label>Familiya va ism</label><input id="f_name" value="${esc(e?.full_name || '')}" placeholder="Valiyev Alisher"></div>
+    <div class="field"><label>Telefon raqam</label><input id="f_phone" value="${esc(e?.phone || '')}" placeholder="90 123 45 67" inputmode="tel">
+      <span class="hint">Xodim botga aynan shu raqamli Telegram akkaunti orqali kiradi.</span></div>
+    <div class="field"><label>Lavozim</label><input id="f_pos" value="${esc(e?.position || '')}" placeholder="Farrosh"></div>
+    <div class="row">
+      <div class="field"><label>Bo'lim</label><select id="f_dept">${opt(META.departments, e?.department_id, "bo'limsiz")}</select></div>
+      <div class="field"><label>Ish jadvali</label><select id="f_sch">${opt(META.schedules, e?.schedule_id, 'belgilanmagan')}</select></div>
+    </div>
+    ${e ? `<div class="muted" style="margin-bottom:12px">${e.code || ''} · Bot: ${e.telegram ? '✅ ulangan' + (e.telegram_username ? ' (@' + esc(e.telegram_username) + ')' : '') : 'ulanmagan'}</div>` : ''}
+    <div class="foot">
+      <button class="btn primary" id="f_save">Saqlash</button>
+      <span class="sp"></span>
+      ${e?.telegram ? '<button class="btn" id="f_unbind">🔓 Telegramni uzish</button>' : ''}
+      ${e ? '<button class="btn danger" id="f_del">Ishdan bo\'shatish</button>' : ''}
+    </div>`);
+  $('#f_name').focus();
+  $('#f_save').onclick = async () => {
+    const body = { full_name: $('#f_name').value, phone: $('#f_phone').value, position: $('#f_pos').value, department_id: $('#f_dept').value || null, schedule_id: $('#f_sch').value || null };
+    try { await api(e ? 'PUT' : 'POST', e ? '/api/employees/' + e.id : '/api/employees', body); closeModal(); toast(e ? 'Saqlandi' : 'Xodim qo\'shildi'); loadEmps(); }
+    catch (err) { if (err.message !== 'auth') { $('#merr').textContent = err.message; $('#merr').classList.remove('hidden'); } }
+  };
+  if (e?.telegram) $('#f_unbind').onclick = async () => { if (!confirm('Telegram bog\'lanishini uzasizmi? Xodim qayta /start bosib kiradi.')) return; await api('POST', `/api/employees/${e.id}/unbind`, {}); closeModal(); toast('Uzildi'); loadEmps(); };
+  if (e) $('#f_del').onclick = async () => { if (!confirm(`${e.full_name} ni ishdan bo'shatilgan deb belgilaysizmi? Davomat tarixi saqlanadi.`)) return; await api('DELETE', '/api/employees/' + e.id, {}); closeModal(); toast('O\'chirildi'); loadEmps(); };
+}
+
+// ---------------- So'rovlar
+$$('#reqfilters button').forEach((b) => b.onclick = () => { reqFilter = b.dataset.f; $$('#reqfilters button').forEach((x) => x.classList.toggle('on', x === b)); loadReqs(); });
+async function loadReqs() {
+  const list = await api('GET', '/api/requests?status=' + reqFilter);
+  if (reqFilter === 'pending') setBadge(list.length);
+  if (!list.length) { $('#reqlist').innerHTML = `<div class="card empty">✨ ${reqFilter === 'pending' ? 'Kutilayotgan so\'rov yo\'q' : 'So\'rovlar yo\'q'}</div>`; return; }
+  const st = { pending: '<span class="chip warn">⏳ Kutilmoqda</span>', approved: '<span class="chip ok">✅ Tasdiqlangan</span>', rejected: '<span class="chip bad">❌ Rad etilgan</span>' };
+  $('#reqlist').innerHTML = '<div class="reqs">' + list.map((r) => `<div class="card pad req">
+    <div style="display:flex;justify-content:space-between;gap:8px"><div><h3>${esc(r.name)}</h3><div class="muted">${esc(r.phone)}</div></div><div>${st[r.status]}</div></div>
+    <div class="kind">${esc(r.kind_label)}</div><div class="muted">📅 ${fmtDate(r.for_date)} · yuborilgan ${esc(r.created)}</div>
+    <div class="reason">${esc(r.reason)}</div>
+    ${r.status === 'pending' ? `<div class="acts"><button class="btn ok" data-ok="${r.id}">✅ Tasdiqlash</button><button class="btn danger" data-no="${r.id}">❌ Rad etish</button></div>` : `<div class="muted">${esc(r.decided_name || '')}</div>`}
+  </div>`).join('') + '</div>';
+  $$('#reqlist [data-ok]').forEach((b) => b.onclick = () => decide(b.dataset.ok, 'approved'));
+  $$('#reqlist [data-no]').forEach((b) => b.onclick = () => decide(b.dataset.no, 'rejected'));
+}
+async function decide(id, status) {
+  try { await api('POST', `/api/requests/${id}/decide`, { status }); toast(status === 'approved' ? 'Tasdiqlandi — xodimga xabar yuborildi' : 'Rad etildi — xodimga xabar yuborildi'); } catch (e) {}
+  loadReqs();
+}
+
+// ---------------- Hisobot
+function fillMonths() {
+  if ($('#ym').options.length) return;
+  const [y, m] = ME.today.split('-').map(Number);
+  for (let i = 0; i < 12; i++) {
+    const d = new Date(Date.UTC(y, m - 1 - i, 1));
+    const v = d.toISOString().slice(0, 7);
+    $('#ym').insertAdjacentHTML('beforeend', `<option value="${v}">${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}</option>`);
+  }
+}
+$('#ym').onchange = loadReport;
+async function loadReport() {
+  fillMonths();
+  const ym = $('#ym').value;
+  $('#xls').href = '/api/excel?ym=' + ym;
+  const r = await api('GET', '/api/month?ym=' + ym);
+  const [head, ...rows] = r.sum;
+  if (!rows.length) { $('#sumtbl').innerHTML = `<tr><td class="empty">Bu oy uchun ma'lumot yo'q</td></tr>`; return; }
+  const idx = (name) => head.indexOf(name);
+  const cols = [['Xodim', 0], ['Ish kunlari', idx('Ish kunlari (jadval)')], ['Keldi', idx('Keldi')], ['Kechikdi', idx('Kechikdi (marta)')],
+    ['Kechikish, daq', idx('Kechikish (daq)')], ['Kelmadi', idx('Kelmadi')], ['Uzrli', idx('Uzrli')], ['Erta ketdi', idx('Erta ketdi (marta)')], ['Ishlagan, soat', idx('Ishlagan (soat)')]];
+  $('#sumtbl').innerHTML = `<thead><tr>${cols.map(([t], i) => `<th class="${i ? 'num' : ''}">${t}</th>`).join('')}</tr></thead><tbody>` +
+    rows.map((row) => `<tr>${cols.map(([t, i], j) => {
+      const v = row[i];
+      if (!j) return `<td><div class="name">${esc(v)}</div><div class="muted">${esc(row[2] || '')}</div></td>`;
+      const warn = (t === 'Kelmadi' && v > 0) ? ' style="color:var(--bad);font-weight:700"' : (t.startsWith('Kechik') && v > 0) ? ' style="color:var(--warn);font-weight:700"' : '';
+      return `<td class="num"${warn}>${esc(v)}</td>`;
+    }).join('')}</tr>`).join('') + '</tbody>';
+}
+
+// ---------------- Sozlamalar
+async function loadSettings() {
+  META = await api('GET', '/api/meta');
+  $('#schlist').innerHTML = META.schedules.map((s) => `<li><span class="grow"><b>${esc(s.label)}</b><div class="muted">${s.n} xodim</div></span>
+    ${s.n ? '' : `<button class="btn sm danger" data-del="${s.id}">O'chirish</button>`}</li>`).join('') || '<li class="muted">Jadval yo\'q</li>';
+  $$('#schlist [data-del]').forEach((b) => b.onclick = async () => { await api('DELETE', '/api/schedules/' + b.dataset.del, {}); toast('O\'chirildi'); loadSettings(); });
+  const z = META.settings;
+  $('#zlat').value = z.lat; $('#zlon').value = z.lon; $('#zrad').value = z.radius;
+  $('#zmap').href = `https://maps.google.com/?q=${z.lat},${z.lon}`;
+  $('#admlist').innerHTML = META.admins.map((a) => `<li><span class="grow"><b>${esc(a.name)}</b>${a.me ? ' <span class="chip ok">siz</span>' : ''}<div class="muted">ID ${a.telegram_id}</div></span>
+    ${a.me ? '' : `<button class="btn sm danger" data-adm="${a.telegram_id}">O'chirish</button>`}</li>`).join('');
+  $$('#admlist [data-adm]').forEach((b) => b.onclick = async () => { if (!confirm('Adminni o\'chirasizmi?')) return; await api('DELETE', '/api/admins/' + b.dataset.adm, {}); toast('O\'chirildi'); loadSettings(); });
+}
+$('#addsch').onclick = async () => { await api('POST', '/api/schedules', { start: $('#sstart').value, end: $('#send').value, days: $('#sdays').value }); toast('Jadval qo\'shildi'); loadSettings(); };
+$('#savezone').onclick = async () => { await api('PUT', '/api/settings', { lat: $('#zlat').value, lon: $('#zlon').value, radius: Number($('#zrad').value) }); toast('Saqlandi'); loadSettings(); };
+$('#addadm').onclick = async () => { await api('POST', '/api/admins', { telegram_id: $('#admid').value.trim() }); $('#admid').value = ''; toast('Admin qo\'shildi'); loadSettings(); };
+$('#logout').onclick = async () => { await api('POST', '/api/logout', {}); BEARER = ''; sessionStorage.removeItem('pdp_t'); showLogin('Chiqdingiz.'); };
+
+// ---------------- start
+// Telegram ichida ochilganda (Mini App): kirish avtomatik — Telegram imzolagan initData orqali
+const IN_TG = /tgWebAppData=/.test(location.hash) || /tgWebAppData=/.test(location.search);
+function loadTgScript() {
+  return new Promise((ok) => { const s = document.createElement('script'); s.src = 'https://telegram.org/js/telegram-web-app.js'; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
+}
+async function tgLogin() {
+  await loadTgScript();
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (!tg || !tg.initData) return false;
+  tg.ready(); tg.expand();
+  const r = await fetch('/api/login/tg', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ initData: tg.initData }) });
+  const j = await r.json().catch(() => ({}));
+  if (j.token) { BEARER = j.token; sessionStorage.setItem('pdp_t', j.token); return true; }
+  showLogin();
+  return null;
+}
+async function boot() {
+  if (IN_TG && !BEARER) { const ok = await tgLogin(); if (ok === null) return; history.replaceState(null, '', location.pathname); }
+  const k = new URLSearchParams(location.search).get('k');
+  if (k && /^[a-f0-9]{32}$/.test(k) && !(await keyLogin(k))) return;
+  try { ME = await api('GET', '/api/me'); } catch (e) { return; }
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+  $('#who').textContent = ME.name;
+  META = await api('GET', '/api/meta');
+  const tab = location.hash.slice(1).split('&')[0];
+  openTab(['today', 'emps', 'reqs', 'report', 'settings'].includes(tab) ? tab : 'today');
+}
+boot();
+</script>
+</body>
+</html>

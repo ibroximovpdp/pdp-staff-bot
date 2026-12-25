@@ -1,0 +1,13 @@
+{
+  "name": "pdp-staff-bot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-panel.mjs",
+    "test": "npm run build && node --test test/bot.test.mjs test/web.test.mjs",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}

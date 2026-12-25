@@ -1,0 +1,23 @@
+name = "pdp-staff-bot"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Har daqiqada: eslatmalar, smena hisobotlari, unutilgan «tugatdim»larni yopish.
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+BOT_USERNAME = "YOUR_BOT_USERNAME"
+APP_URL = "https://pdp-staff-bot.YOUR_SUBDOMAIN.workers.dev"   # katta tugma ochadigan Mini App (/app)
+
+# Maxfiy qiymatlar (wrangler secret put …): BOT_TOKEN, WEBHOOK_SECRET
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pdp-staff-bot"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[observability]
+enabled = true
